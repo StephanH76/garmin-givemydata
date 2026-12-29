@@ -59,6 +59,10 @@ case "$1" in
     ;;
 esac
 RC=$?
+if [ $RC -eq 0 ]; then
+  # Data file for the Hardloop-app -> private draft release (picked up by a daily Claude task)
+  "$PY" "$APP/nas/upload_app_data.py" || echo "app data upload failed (sync itself is fine)"
+fi
 case $RC in
   0) echo "sync ok" ;;
   2) echo "WAITING FOR MFA CODE: run  sh $DIR/sync.sh mfa <code>  within 10 minutes" ;;
