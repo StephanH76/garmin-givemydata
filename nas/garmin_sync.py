@@ -158,7 +158,27 @@ def main():
         client = ApiGarminClient(os.environ.get("GARMIN_EMAIL", ""), os.environ.get("GARMIN_PASSWORD", ""))
         sys.exit(0 if client.login() else 1)
     sys.argv = [sys.argv[0]] + argv
-    garmin_givemydata.main()
+    try:
+        garmin_givemydata.main()
+    finally:
+        _plain_journal()
+
+
+def _plain_journal():
+    """Leave garmin.db as one plain file (no -wal/-shm) for the read-only PHP server."""
+    import sqlite3
+
+    db = garmin_givemydata.DATA_DIR / "garmin.db"
+    if not db.exists():
+        return
+    try:
+        conn = sqlite3.connect(str(db), timeout=60)
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        conn.execute("PRAGMA journal_mode=DELETE")
+        conn.close()
+        db.chmod(0o644)
+    except Exception as e:
+        print(f"Could not switch garmin.db back to a plain file: {e}")
 
 
 if __name__ == "__main__":
