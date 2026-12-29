@@ -1,5 +1,7 @@
 """save_to_db(): route fetched endpoint data to the matching upsert."""
 
+from __future__ import annotations
+
 import json
 import logging
 import sqlite3
