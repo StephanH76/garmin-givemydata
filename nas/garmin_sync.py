@@ -56,6 +56,15 @@ from garmin_client.client import GarminClient  # noqa: E402
 MFA_CODE = None
 
 
+def _credential_hint(email: str, password: str) -> str:
+    """What the NAS actually used, without revealing the password."""
+    user, _, domain = (email or "").partition("@")
+    masked = (user[:2] + "*" * max(len(user) - 2, 0) + "@" + domain) if domain else repr(email)
+    odd = [c for c in password if c in "'\"\\ \t" or ord(c) > 126]
+    note = f", contains {len(odd)} special/quote/space character(s)" if odd else ""
+    return f"Used e-mail {masked} and a password of {len(password)} characters{note}."
+
+
 class ApiGarminClient(GarminClient):
     """GarminClient with the browser replaced by direct API calls."""
 
@@ -91,6 +100,7 @@ class ApiGarminClient(GarminClient):
             sys.exit(2)
         except GarminLoginError as e:
             print(f"Login failed: {e}")
+            print(_credential_hint(self.email, self.password))
             return False
 
         status, profile = self.api.get_json("/gc-api/userprofile-service/socialProfile")
