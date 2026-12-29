@@ -4,6 +4,8 @@ Trackpoints parsing module for Garmin FIT files.
 Adapted from Training_Planner project for garmin-givemydata workflow.
 """
 
+from __future__ import annotations
+
 import io
 import re
 import zipfile

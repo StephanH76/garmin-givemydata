@@ -8,10 +8,10 @@ mkdir -p "$ROOT/mcp" "$ROOT/data" || exit 1
 cd "$ROOT/mcp" || exit 1
 LOG="$ROOT/mcp/install.log"
 echo "== $(date) install" > "$LOG"
-for f in server.php fetch_db.php start.sh config.example.php; do
+for f in server.php fetch_db.php start.sh sync.sh config.example.php; do
   curl -fsSL "$SRC/$f" -o "$f" >> "$LOG" 2>&1 || wget -q -O "$f" "$SRC/$f" >> "$LOG" 2>&1 || { echo "download of $f failed" >> "$LOG"; exit 1; }
 done
-chmod 755 start.sh
+chmod 755 start.sh sync.sh
 PHP=""
 for p in /usr/local/bin/php74 /usr/local/bin/php80 /usr/local/bin/php81 /usr/local/bin/php82 /usr/bin/php php; do
   if command -v "$p" >/dev/null 2>&1; then PHP="$p"; break; fi

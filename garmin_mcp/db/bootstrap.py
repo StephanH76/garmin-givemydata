@@ -17,6 +17,8 @@ Rules for changing ``MIGRATIONS``:
     afterwards come from the current upserts, which already fill new columns.
 """
 
+from __future__ import annotations
+
 import logging
 import sqlite3
 from typing import Callable

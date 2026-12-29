@@ -16,6 +16,8 @@ Usage:
     python garmin_givemydata.py --export-all ./out  # Export CSV+JSON+FIT
 """
 
+from __future__ import annotations
+
 import argparse
 import logging
 import os

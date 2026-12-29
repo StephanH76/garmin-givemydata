@@ -30,3 +30,22 @@ De NAS serveert `garmin.db` aan de Claude-connector. Alleen PHP (Web Station) en
 Controle: `https://<nas>.<tailnet>.ts.net/health` toont `db_present: true` en de laatste activiteit.
 
 Toegang blijft een jaar geldig, ook na een herstart van de NAS. Een ander wachtwoord in `config.php` betekent opnieuw verbinden.
+
+## Garmin-data ophalen op de NAS (zonder laptop)
+
+`sync.sh` logt zonder browser in bij Garmin (`garmin_sync.py` + `garmin_api.py`, alleen standaard-Python 3.8+) en werkt `data/garmin.db` bij. De laptop is dan niet meer nodig.
+
+1. DSM → Taakplanner → Maken → Geplande taak → Door gebruiker gedefinieerd script, gebruiker **root**, script (vul je Garmin-login in):
+   ```
+   curl -fsSL https://raw.githubusercontent.com/StephanH76/garmin-givemydata/main/nas/sync.sh -o /volume1/garmin/mcp/sync.sh && sh /volume1/garmin/mcp/sync.sh setup 'GARMIN-EMAIL' 'GARMIN-WACHTWOORD'
+   ```
+   Opslaan, rechtsklik → **Uitvoeren**. Kijk in File Station → `garmin/mcp/sync.log`:
+   - `sync ok`: klaar.
+   - `WAITING FOR MFA CODE`: Garmin stuurde een code. Maak binnen 10 minuten nog een taak `sh /volume1/garmin/mcp/sync.sh mfa 123456` (met jouw code) en voer die uit.
+   - `Login failed (...)`: zie de melding; bij een captcha of HTTP 429 later opnieuw proberen.
+2. **Verwijder daarna de taak uit stap 1** (daar staat je wachtwoord in). Het wachtwoord staat alleen nog in `garmin/data/.env` (alleen root), de login zelf in `garmin_tokens.json` (ongeveer een jaar geldig).
+3. Geplande taak (root), dagelijks, herhalen **elke 3 uur** van 06:00 tot 23:00:
+   ```
+   sh /volume1/garmin/mcp/sync.sh
+   ```
+   Het script haalt zelf de nieuwste code op en werkt alleen de nieuwe dagen bij. FIT-bestanden worden overgeslagen.
